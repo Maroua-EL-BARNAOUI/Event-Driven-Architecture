@@ -1,0 +1,45 @@
+server:
+  address: 127.0.0.1
+  port: 8080
+
+spring:
+  application:
+    name: page-analytics
+  cloud:
+    function:
+      definition: pageEventConsumer;pageEventSupplier
+    stream:
+      output-bindings: pageEventPublishT1-out-0;pageEventPublishT2-out-0
+      poller:
+        fixed-delay: 1000
+      binders:
+        kafka:
+          type: kafka
+      bindings:
+        pageEventPublishT1-out-0:
+          binder: kafka
+          destination: T1
+          content-type: application/json
+        pageEventPublishT2-out-0:
+          binder: kafka
+          destination: T2
+          content-type: application/json
+        pageEventConsumer-in-0:
+          binder: kafka
+          destination: T1
+          group: page-event-consumer
+          content-type: application/json
+        pageEventSupplier-out-0:
+          binder: kafka
+          destination: T2
+          content-type: application/json
+      kafka:
+        binder:
+          brokers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+        bindings:
+          pageEventPublishT1-out-0:
+            producer:
+              sync: true
+          pageEventPublishT2-out-0:
+            producer:
+              sync: true
