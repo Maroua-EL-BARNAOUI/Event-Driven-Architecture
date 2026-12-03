@@ -7,7 +7,7 @@ spring:
     name: page-analytics
   cloud:
     function:
-      definition: pageEventConsumer;pageEventSupplier
+      definition: pageEventConsumer;pageEventSupplier;kStreamFunction
     stream:
       output-bindings: pageEventPublishT1-out-0;pageEventPublishT2-out-0
       poller:
@@ -15,6 +15,11 @@ spring:
       binders:
         kafka:
           type: kafka
+        kstream:
+          type: kstream
+          # Le contexte Kafka Streams porte sa propre configuration de connexion.
+          environment:
+            spring.cloud.stream.kafka.streams.binder.brokers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
       bindings:
         pageEventPublishT1-out-0:
           binder: kafka
@@ -33,6 +38,16 @@ spring:
           binder: kafka
           destination: T2
           content-type: application/json
+        kStreamFunction-in-0:
+          binder: kstream
+          destination: T2
+          consumer:
+            use-native-decoding: true
+        kStreamFunction-out-0:
+          binder: kstream
+          destination: T3
+          producer:
+            use-native-encoding: true
       kafka:
         binder:
           brokers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
@@ -43,3 +58,17 @@ spring:
           pageEventPublishT2-out-0:
             producer:
               sync: true
+        streams:
+          binder:
+            application-id: page-analytics-v1
+            configuration:
+              statestore.cache.max.bytes: 0
+          bindings:
+            kStreamFunction-in-0:
+              consumer:
+                key-serde: org.apache.kafka.common.serialization.Serdes$StringSerde
+                value-serde: ma.eda.analytics.PageEventSerde
+            kStreamFunction-out-0:
+              producer:
+                key-serde: org.apache.kafka.common.serialization.Serdes$StringSerde
+                value-serde: org.apache.kafka.common.serialization.Serdes$LongSerde

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Activité des pages · Kafka Streams</title>
+    <link rel="stylesheet" href="dashboard.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js" defer></script>
+    <script src="dashboard.js" defer></script>
+</head>
+<body>
+<main class="dashboard">
+    <header class="intro">
+        <div>
+            <p class="context">KAFKA STREAMS</p>
+            <h1>Activité des pages</h1>
+            <p class="description">Événements de plus de 100 ms, comptés par page sur les 5 dernières secondes.</p>
+        </div>
+        <p class="connection" id="status" role="status"><span class="indicator"></span><span>Connexion au flux</span></p>
+    </header>
+
+    <section class="summary" aria-label="Dernière fenêtre">
+        <div class="total">
+            <span>Événements dans la fenêtre</span>
+            <strong id="total">—</strong>
+        </div>
+        <div class="pages" id="pages"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="chart-title">
+        <div class="panel-heading">
+            <div>
+                <h2 id="chart-title">Compteurs par page</h2>
+                <p>Historique de la dernière minute · Actualisation chaque seconde</p>
+            </div>
+            <time id="latest">En attente des données</time>
+        </div>
+        <div class="plot">
+            <canvas id="chart" role="img" aria-label="Historique du nombre d’événements par page"></canvas>
+        </div>
+    </section>
+</main>
+</body>
+</html>
